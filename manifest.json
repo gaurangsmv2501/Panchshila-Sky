@@ -1,0 +1,19 @@
+{
+  "name": "Panchshila sky Bal Mandal",
+  "short_name": "Bal Mandal",
+  "description": "BAPS સાપ્તાહિક બાળસભા, લાઇવ હાજરી અને પ્રગતિ પોર્ટલ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf8f5",
+  "theme_color": "#9a3412",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 260'%3E%3Crect width='220' height='260' rx='28' fill='%23ffffff'/%3E%3Cpath d='M62 42 L62 142 C62 178 158 178 158 142 L158 42' fill='none' stroke='%23f59e0b' stroke-width='15' stroke-linecap='round'/%3E%3Ccircle cx='110' cy='114' r='26' fill='%23dc2626'/%3E%3Ctext x='110' y='210' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='23' fill='%23dc2626'%3Eस्वामिनारायण%3C/text%3E%3Ctext x='110' y='244' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='30' fill='%23111827'%3EBAPS%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

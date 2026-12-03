@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panchshila sky Bal Mandal - BAPS બાળસભા પોર્ટલ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Noto Sans Gujarati', sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #fff7ed 0%, #fef3c7 35%, #fdf8f5 100%);
+      min-height: 100vh;
+    }
+    .baps-hero {
+      background: linear-gradient(135deg, #450a0a 0%, #9a3412 50%, #ea580c 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 146, 60, 0.22);
+      box-shadow: 0 10px 30px -10px rgba(154, 52, 18, 0.12);
+    }
+    .sidebar-item-active {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45);
+    }
+    /* SHORT (ICON-ONLY) vs FULL SIDEBAR */
+    .sidebar-full {
+      width: 256px;
+    }
+    .sidebar-short {
+      width: 76px;
+    }
+    .sidebar-short .sb-label,
+    .sidebar-short .sb-header-text,
+    .sidebar-short .sb-footer-text {
+      display: none;
+    }
+    .sidebar-short .sb-btn {
+      justify-content: center;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    .sidebar-short .sb-header-row {
+      justify-content: center;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .cal-day { transition: all 0.2s ease; }
+    .cal-day:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+  <!-- ==================== CLEAN LOGIN PORTAL ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl overflow-hidden shadow-2xl bg-white border border-orange-100 fade-in">
+      <div class="baps-hero p-8 text-center text-white relative overflow-hidden">
+        <div class="w-24 h-24 mx-auto bg-white rounded-2xl p-2 shadow-xl flex items-center justify-center mb-4 overflow-hidden ring-4 ring-amber-300/40">
+          <img id="loginLogo" src="" alt="Mandal Logo" class="w-full h-full object-contain" />
+        </div>
+        <p class="text-amber-300 text-xs font-bold tracking-widest uppercase mb-1">॥ જય સ્વામિનારાયણ ॥</p>
+        <h1 id="loginTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Panchshila sky Bal Mandal</h1>
+        <p class="text-orange-100 text-xs mt-1.5">સાપ્તાહિક બાળસભા • લાઇવ હાજરી • પ્રગતિ ડેશબોર્ડ</p>
+      </div>
+
+      <div class="p-7 space-y-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">યુઝર આઈડી (User ID)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-slate-400">👤</span>
+            <input id="inputUserId" type="text" placeholder="તમારું User ID દાખલ કરો"
+              onkeydown="if(event.key==='Enter') doLogin()"
+              class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium bg-slate-50/60" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">પાસવર્ડ (Password)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-3 text-slate-400">🔒</span>
+            <input id="inputPassword" type="password" placeholder="તમારો પાસવર્ડ દાખલ કરો"
+              onkeydown="if(event.key==='Enter') doLogin()"
+              class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium bg-slate-50/60" />
+            <button type="button" onclick="togglePassVis()" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700 text-sm">👁️</button>
+          </div>
+        </div>
+
+        <div id="loginAlert" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center">
+          ❌ ખોટું User ID અથવા Password છે. કૃપા કરીને ફરી તપાસો.
+        </div>
+
+        <button onclick="doLogin()"
+          class="w-full py-3.5 rounded-xl baps-hero text-white font-bold text-sm shadow-lg hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>પોર્ટલમાં લૉગિન કરો</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN PORTAL SHELL ==================== -->
+  <div id="mainApp" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="baps-hero text-white sticky top-0 z-40 shadow-lg">
+      <div class="px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Short / Full Sidebar Toggle Button -->
+          <button onclick="toggleSidebarMode()" title="Short / Full Sidebar બદલો"
+            class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-lg font-bold transition active:scale-95 shrink-0">
+            ☰
+          </button>
+
+          <div class="w-11 h-11 bg-white rounded-xl p-1 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+            <img id="headerLogo" src="" alt="Mandal Logo" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="headerTitle" class="font-extrabold text-sm sm:text-lg leading-tight">Panchshila sky Bal Mandal</h2>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> LIVE
+              </span>
+            </div>
+            <p id="roleSubtitle" class="text-[11px] sm:text-xs text-amber-200 font-medium"></p>
+          </div>
+        </div>
+
+        <button onclick="doLogout()"
+          class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold border border-white/25 transition shrink-0">
+          લૉગઆઉટ 🚪
+        </button>
+      </div>
+    </header>
+
+    <!-- BODY WRAPPER: SHORT / FULL SIDEBAR + MAIN CONTENT -->
+    <div class="flex-1 flex">
+
+      <!-- ALWAYS VISIBLE SIDEBAR (SHORT ICON-ONLY OR FULL) -->
+      <aside id="appSidebar"
+        class="sidebar-full sticky top-[68px] z-30 h-[calc(100vh-68px)] bg-white/95 backdrop-blur-md border-r border-orange-100 shadow-sm transition-all duration-300 ease-in-out flex flex-col justify-between p-2.5 shrink-0 select-none">
+
+        <div class="space-y-1.5 overflow-y-auto overflow-x-hidden">
+          <!-- Sidebar Mode Header -->
+          <div class="sb-header-row px-2.5 py-2 mb-2 border-b border-orange-100 flex items-center justify-between">
+            <span class="sb-header-text text-[11px] font-extrabold uppercase tracking-wider text-orange-800 whitespace-nowrap">મુખ્ય મેનૂ</span>
+            <button onclick="toggleSidebarMode()" id="sbModeArrow" title="Short / Full બદલો"
+              class="w-7 h-7 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-extrabold flex items-center justify-center transition">
+              ◀
+            </button>
+          </div>
+
+          <!-- SANCHALAK SIDEBAR LINKS -->
+          <div id="adminSidebarLinks" class="hidden space-y-1.5">
+            <button onclick="openAdminTab('dashboard')" id="nav-dashboard" title="ડેશબોર્ડ"
+              class="sb-btn sidebar-item-active w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">📊</span>
+              <span class="sb-label whitespace-nowrap">ડેશબોર્ડ</span>
+            </button>
+
+            <button onclick="openAdminTab('balako')" id="nav-balako" title="બાળકો અને ID"
+              class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">👦</span>
+              <span class="sb-label whitespace-nowrap">બાળકો અને ID</span>
+            </button>
+
+            <button onclick="openAdminTab('requests')" id="nav-requests" title="ફેરફાર વિનંતી"
+              class="sb-btn relative w-full flex items-center justify-between px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="flex items-center gap-3">
+                <span class="text-lg shrink-0">✅</span>
+                <span class="sb-label whitespace-nowrap">ફેરફાર વિનંતી</span>
+              </span>
+              <span id="reqCounter" class="hidden bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+
+            <button onclick="openAdminTab('calendar')" id="nav-calendar" title="કેલેન્ડર અને હાજરી"
+              class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">📅</span>
+              <span class="sb-label whitespace-nowrap">કેલેન્ડર અને હાજરી</span>
+            </button>
+
+            <button onclick="openAdminTab('media')" id="nav-media" title="સમાચાર અને ગેલેરી"
+              class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">📢</span>
+              <span class="sb-label whitespace-nowrap">સમાચાર અને ગેલેરી</span>
+            </button>
+
+            <button onclick="openAdminTab('settings')" id="nav-settings" title="સેટિંગ્સ (Logo)"
+              class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">⚙️</span>
+              <span class="sb-label whitespace-nowrap">સેટિંગ્સ (Logo)</span>
+            </button>
+          </div>
+
+          <!-- BALAK SIDEBAR LINKS -->
+          <div id="balakSidebarLinks" class="hidden space-y-1.5">
+            <button onclick="openBalakTab('myprogress')" id="bnav-myprogress" title="મારી હાજરી અને ચાર્ટ"
+              class="sb-btn sidebar-item-active w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">📈</span>
+              <span class="sb-label whitespace-nowrap">મારી હાજરી અને ચાર્ટ</span>
+            </button>
+
+            <button onclick="openBalakTab('myprofile')" id="bnav-myprofile" title="મારી પ્રોફાઇલ"
+              class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">🪪</span>
+              <span class="sb-label whitespace-nowrap">મારી પ્રોફાઇલ</span>
+            </button>
+
+            <button onclick="openBalakTab('mynews')" id="bnav-mynews" title="સમાચાર (News)"
+              class="sb-btn relative w-full flex items-center justify-between px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="flex items-center gap-3">
+                <span class="text-lg shrink-0">📢</span>
+                <span class="sb-label whitespace-nowrap">સમાચાર (News)</span>
+              </span>
+              <span id="balakNewsBadge" class="hidden bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+
+            <button onclick="openBalakTab('myphotos')" id="bnav-myphotos" title="ફોટા (Images)"
+              class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
+              <span class="text-lg shrink-0">📸</span>
+              <span class="sb-label whitespace-nowrap">ફોટા (Images)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-orange-100 text-center">
+          <span class="text-sm">🙏</span>
+          <p class="sb-footer-text text-[11px] font-bold text-orange-900 mt-0.5 whitespace-nowrap">॥ જય સ્વામિનારાયણ ॥</p>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6 overflow-x-hidden">
+
+        <!-- ==================== SANCHALAK WORKSPACE ==================== -->
+        <div id="adminWorkspace" class="hidden space-y-6">
+          <!-- TAB 1: DASHBOARD -->
+          <section id="atab-dashboard" class="hidden space-y-6 fade-in">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">કુલ નોંધાયેલા બાળકો</p>
+                <p id="kpiBalako" class="text-3xl font-extrabold text-orange-700 mt-1">0</p>
+              </div>
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">કુલ સાપ્તાહિક સભાઓ</p>
+                <p id="kpiSabhas" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+              </div>
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">સરેરાશ હાજરી</p>
+                <p id="kpiAvgAtt" class="text-3xl font-extrabold text-emerald-600 mt-1">0%</p>
+              </div>
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">પેન્ડિંગ ફેરફાર વિનંતી</p>
+                <p id="kpiPending" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+                <h3 class="font-bold text-base text-slate-800 mb-3">📊 સભા મુજબ હાજરી ગ્રાફ</h3>
+                <div class="h-64">
+                  <canvas id="adminBarChart"></canvas>
+                </div>
+              </div>
+              <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="font-bold text-base text-slate-800">⚡ ઝડપી એક્શન</h3>
+                <button onclick="openAdminTab('balako')" class="w-full p-3.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-left text-xs font-bold text-orange-900 transition">
+                  ➕ નવો બાળક ઉમેરો અને ID-Password આપો
+                </button>
+                <button onclick="openAdminTab('calendar')" class="w-full p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left text-xs font-bold text-amber-900 transition">
+                  📅 કેલેન્ડરમાં નવી સભા ઉમેરો અને હાજરી પૂરો
+                </button>
+                <button onclick="openAdminTab('media')" class="w-full p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left text-xs font-bold text-rose-900 transition">
+                  📢 વ્યક્તિગત / બધા બાળકોને સંદેશ અથવા ફોટા મૂકો
+                </button>
+                <button onclick="openAdminTab('settings')" class="w-full p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-left text-xs font-bold text-slate-800 transition">
+                  ⚙️ મંડળનો Logo અને નામ બદલો
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: BALAK MANAGEMENT -->
+          <section id="atab-balako" class="hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6">
+              <h3 class="font-bold text-lg text-orange-900 mb-4">➕ નવો બાળક ઉમેરો (અને User ID / Password સેટ કરો)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <input id="inName" type="text" placeholder="બાળકનું પૂરું નામ *" class="px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input id="inAge" type="text" placeholder="ઉંમર / ધોરણ (દા.ત. 12 વર્ષ / ધો. 7)" class="px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input id="inMobile" type="tel" placeholder="વાલીનો મોબાઇલ નંબર *" class="px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input id="inAddress" type="text" placeholder="ઘરનું સરનામું / ફ્લેટ નં." class="px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input id="inUserId" type="text" placeholder="બાળકનું User ID (દા.ત. aarav01) *" class="px-4 py-3 rounded-xl border border-orange-300 bg-orange-50/50 text-sm font-semibold" />
+                <input id="inPass" type="text" placeholder="પાસવર્ડ સેટ કરો *" class="px-4 py-3 rounded-xl border border-orange-300 bg-orange-50/50 text-sm font-semibold" />
+              </div>
+              <button onclick="createBalak()" class="mt-4 px-6 py-3 rounded-xl baps-hero text-white font-bold text-sm shadow-md hover:opacity-95">
+                બાળક સેવ કરો
+              </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h3 class="font-bold text-base text-slate-800">મંડળના બાળકો (<span id="totalBalakBadge">0</span>)</h3>
+                <input id="searchBalak" oninput="renderAdminBalako()" type="text" placeholder="🔍 નામ અથવા ID શોધો..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              </div>
+              <div id="adminBalakGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+          </section>
+
+          <!-- TAB 3: PROFILE EDIT APPROVALS -->
+          <section id="atab-requests" class="hidden space-y-4 fade-in">
+            <div class="glass-card rounded-2xl p-6">
+              <h3 class="font-bold text-lg text-orange-900 mb-1">✅ બાળકોની વિગત ફેરફાર વિનંતીઓ</h3>
+              <p class="text-xs text-slate-500 mb-4">બાળક પોતાના ID થી વિગત બદલવા વિનંતી મોકલશે તે અહીં દેખાશે. તમે મંજૂર (Accept) કરશો પછી જ અપડેટ થશે.</p>
+              <div id="requestsContainer" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: INTERACTIVE CALENDAR & LIVE ATTENDANCE -->
+          <section id="atab-calendar" class="hidden space-y-6 fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="glass-card rounded-2xl p-5 lg:col-span-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg bg-orange-100 text-orange-800 font-bold text-xs">◀</button>
+                  <h3 id="calMonthLabel" class="font-extrabold text-base text-orange-900"></h3>
+                  <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg bg-orange-100 text-orange-800 font-bold text-xs">▶</button>
+                </div>
+                <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500">
+                  <div>રવિ</div><div>સોમ</div><div>મંગળ</div><div>બુધ</div><div>ગુરુ</div><div>શુક્ર</div><div>શનિ</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+
+                <div class="pt-3 border-t border-orange-100 space-y-2.5">
+                  <p class="text-xs font-bold text-slate-700">પસંદ કરેલ તારીખ: <span id="selectedDateText" class="text-orange-700">કોઈ તારીખ પસંદ કરો</span></p>
+                  <input id="newSabhaTopic" type="text" placeholder="સભાનો વિષય (દા.ત. સંપ અને સુહૃદભાવ)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white" />
+                  <button onclick="addSabhaFromCal()" class="w-full py-2.5 rounded-xl baps-hero text-white font-bold text-xs shadow">
+                    ➕ આ તારીખે સભા ઉમેરો
+                  </button>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-5 lg:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-bold text-base text-slate-800">📋 લાઇવ સભા હાજરી</h3>
+                    <p class="text-xs text-slate-500">કેલેન્ડરમાંથી અથવા નીચેથી સભા પસંદ કરી હાજરી પૂરો / એડિટ કરો</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select id="attSabhaDropdown" onchange="renderAttendanceList()" class="px-3 py-2 rounded-xl border border-orange-200 bg-orange-50/70 text-xs font-bold text-orange-900"></select>
+                    <button onclick="downloadExcelCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+                      📥 Excel એક્સપોર્ટ
+                    </button>
+                  </div>
+                </div>
+                <div id="attendanceListBox" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 5: TARGETED NEWS / MESSAGES & PHOTO GALLERY -->
+          <section id="atab-media" class="hidden space-y-6 fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="font-bold text-base text-orange-900">📢 સમાચાર / વ્યક્તિગત સંદેશ મોકલો</h3>
+
+                <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200 space-y-2.5">
+                  <p class="text-xs font-bold text-slate-700">કોને સંદેશ મોકલવો છે?</p>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-orange-200 text-xs font-bold cursor-pointer">
+                      <input type="radio" name="targetMode" value="all" checked onchange="toggleTargetSelector()" class="accent-orange-600" />
+                      <span>બધા બાળકોને (All)</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-orange-200 text-xs font-bold cursor-pointer">
+                      <input type="radio" name="targetMode" value="selected" onchange="toggleTargetSelector()" class="accent-orange-600" />
+                      <span>પસંદ કરેલા બાળકોને (1 અથવા વધુ)</span>
+                    </label>
+                  </div>
+
+                  <div id="targetBalakBox" class="hidden space-y-2 pt-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <input id="targetSearchInput" oninput="renderTargetBalakChecklist()" type="text" placeholder="🔍 બાળકનું નામ શોધો..."
+                        class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+                      <button type="button" onclick="clearTargetSelection()" class="text-[11px] font-bold text-orange-700 hover:underline">બધા અનચેક કરો</button>
+                    </div>
+                    <div id="targetBalakChecklist" class="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2 rounded-lg bg-white border border-slate-200"></div>
+                    <p id="selectedTargetCount" class="text-[11px] font-bold text-emerald-700">0 બાળકો પસંદ કર્યા છે</p>
+                  </div>
+                </div>
+
+                <input id="newsHeading" type="text" placeholder="શીર્ષક (દા.ત. આગામી રવિસભા આમંત્રણ / ખાસ સૂચના)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+                <textarea id="newsContent" rows="3" placeholder="સભાની વિગત, સમય, સ્થળ અથવા વ્યક્તિગત સંદેશ લખો..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></textarea>
+                <button onclick="publishNews()" class="px-5 py-2.5 rounded-xl baps-hero text-white font-bold text-xs shadow">
+                  સંદેશ મોકલો 📤
+                </button>
+              </div>
+
+              <div class="glass-card rounded-2xl p-5 space-y-3">
+                <h3 class="font-bold text-base text-orange-900">📸 સભા મુજબ ફોટા અપલોડ કરો</h3>
+                <select id="photoSabhaDrop" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                <input id="photoTitleInput" type="text" placeholder="ફોટોની વિગત (દા.ત. સમૂહ આરતી અને ધૂન)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input id="photoUploadInput" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-orange-100 file:text-orange-800 file:font-bold" />
+                <button onclick="addSabhaPhoto()" class="px-5 py-2.5 rounded-xl baps-hero text-white font-bold text-xs shadow">
+                  ગેલેરીમાં ફોટો ઉમેરો
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <h3 class="font-bold text-base text-slate-800">મોકલેલા સમાચાર અને સંદેશા</h3>
+              <div id="adminNewsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+              <h3 class="font-bold text-base text-slate-800 pt-3">સભા ફોટો ગેલેરી</h3>
+              <div id="adminGalleryContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+          </section>
+
+          <!-- TAB 6: SETTINGS (PERMANENT LOGO & MANDAL NAME) -->
+          <section id="atab-settings" class="hidden fade-in">
+            <div class="glass-card rounded-2xl p-6 max-w-xl mx-auto space-y-5">
+              <div>
+                <h3 class="font-bold text-lg text-orange-900">⚙️ સેટિંગ્સ — મંડળનો Logo અને નામ</h3>
+                <p class="text-xs text-slate-500 mt-0.5">અહીંથી સેવ કરેલો Logo હંમેશા (All Time) માટે સેટ રહેશે, જ્યાં સુધી તમે બીજો Logo ન બદલો.</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-orange-50/70 border border-orange-200">
+                <div class="w-28 h-28 bg-white rounded-2xl p-2 shadow-md border border-orange-200 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img id="settingsPreviewImg" src="" alt="Logo Preview" class="w-full h-full object-contain" />
+                </div>
+                <div class="space-y-2 text-center sm:text-left">
+                  <p class="text-xs font-bold text-slate-700">ડિવાઇસમાંથી Logo માટે ફોટો પસંદ કરો:</p>
+                  <input id="deviceLogoInput" type="file" accept="image/*" onchange="onSelectLogoFile(event)"
+                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-orange-600 file:text-white file:font-bold hover:file:bg-orange-700 cursor-pointer" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">મંડળનું નામ</label>
+                <input id="settingsNameField" type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold bg-white" />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="applyAndSaveSettings()" class="px-6 py-3 rounded-xl baps-hero text-white font-bold text-sm shadow">
+                  💾 કાયમી સેવ કરો
+                </button>
+                <button onclick="restoreDefaultLogo()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                  ડિફોલ્ટ BAPS Logo રાખો
+                </button>
+              </div>
+              <p id="settingsSavedBanner" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+                ✅ તમારો Logo અને મંડળનું નામ કાયમી (Permanent) સેવ થઈ ગયા છે!
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== BALAK WORKSPACE (ONLY FOR BALAK) ==================== -->
+        <div id="balakWorkspace" class="hidden space-y-6">
+          <section id="btab-myprogress" class="hidden space-y-6 fade-in">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">કુલ સભાઓ</p>
+                <p id="bStatTotal" class="text-3xl font-extrabold text-slate-800 mt-1">0</p>
+              </div>
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">તમે ભરેલી સભા</p>
+                <p id="bStatPresent" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+              </div>
+              <div class="glass-card rounded-2xl p-5">
+                <p class="text-xs font-semibold text-slate-500">હાજરી ટકાવારી</p>
+                <p id="bStatPct" class="text-3xl font-extrabold text-orange-600 mt-1">0%</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="glass-card rounded-2xl p-5 flex flex-col items-center justify-center">
+                <h3 class="font-bold text-sm text-slate-800 mb-3">🍩 મારો હાજરી પ્રગતિ ચાર્ટ</h3>
+                <div class="w-52 h-52">
+                  <canvas id="balakDonutChart"></canvas>
+                </div>
+              </div>
+              <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+                <h3 class="font-bold text-sm text-slate-800 mb-3">📋 કઈ સભામાં હાજર / ગેરહાજર હતા</h3>
+                <div id="balakSabhaHistory" class="divide-y divide-orange-100 max-h-72 overflow-y-auto"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="btab-myprofile" class="hidden fade-in">
+            <div class="glass-card rounded-2xl p-6 max-w-xl mx-auto space-y-4">
+              <h3 class="font-bold text-lg text-orange-900">🪪 મારી પ્રોફાઇલ વિગત</h3>
+              <p class="text-xs text-slate-500">તમારી વિગત સુધારવી હોય તો ફેરફાર કરી સંચાલકને વિનંતી મોકલો. સંચાલક મંજૂર કરશે પછી અપડેટ થશે.</p>
+              <div class="space-y-3">
+                <div>
+                  <label class="text-xs font-bold text-slate-600">પૂરું નામ</label>
+                  <input id="bpName" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">ઉંમર / ધોરણ</label>
+                  <input id="bpAge" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">મોબાઇલ નંબર</label>
+                  <input id="bpMobile" type="tel" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">સરનામું</label>
+                  <input id="bpAddress" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" />
+                </div>
+              </div>
+              <button onclick="sendEditReq()" class="w-full py-3 rounded-xl baps-hero text-white font-bold text-sm shadow">
+                ફેરફાર માટે સંચાલકને વિનંતી મોકલો
+              </button>
+              <p id="bpMsg" class="hidden text-xs font-bold text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200"></p>
+            </div>
+          </section>
+
+          <section id="btab-mynews" class="hidden fade-in">
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-base text-orange-900">📢 સંચાલક તરફથી સમાચાર અને સંદેશ</h3>
+              <div id="balakNewsBox" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </section>
+
+          <section id="btab-myphotos" class="hidden fade-in">
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-base text-orange-900">📸 સભાના ફોટા</h3>
+              <div id="balakGalleryBox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL FOR PHOTOS -->
+  <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" class="w-full max-h-[75vh] object-contain bg-black" />
+      <div class="p-4 flex items-center justify-between">
+        <div>
+          <p id="lightboxTitle" class="font-bold text-sm text-slate-800"></p>
+          <p id="lightboxSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="document.getElementById('lightboxModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">બંધ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BAPS_DEFAULT_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260">
+        <rect width="220" height="260" rx="28" fill="#ffffff"/>
+        <path d="M62 42 L62 142 C62 178 158 178 158 142 L158 42" fill="none" stroke="#f59e0b" stroke-width="15" stroke-linecap="round"/>
+        <circle cx="110" cy="114" r="26" fill="#dc2626"/>
+        <text x="110" y="210" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="23" fill="#dc2626">स्वामिनारायण</text>
+        <text x="110" y="244" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#111827">BAPS</text>
+      </svg>
+    `);
+
+    const ADMIN_USER = "Jay";
+    const ADMIN_PASS = "Jay@Sabha.2006";
+
+    const LOGO_STORAGE_KEY = "PANCHSHILA_PERMANENT_LOGO";
+    const NAME_STORAGE_KEY = "PANCHSHILA_PERMANENT_NAME";
+
+    function saveLogoToIndexedDB(dataUrl) {
+      try {
+        const req = indexedDB.open("PanchshilaBrandingDB", 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore("branding");
+        req.onsuccess = (e) => {
+          const idb = e.target.result;
+          const tx = idb.transaction("branding", "readwrite");
+          tx.objectStore("branding").put(dataUrl, "mandalLogo");
+        };
+      } catch (_) {}
+    }
+
+    function loadLogoFromIndexedDB(callback) {
+      try {
+        const req = indexedDB.open("PanchshilaBrandingDB", 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore("branding");
+        req.onsuccess = (e) => {
+          const idb = e.target.result;
+          const tx = idb.transaction("branding", "readonly");
+          const getReq = tx.objectStore("branding").get("mandalLogo");
+          getReq.onsuccess = () => { if (getReq.result) callback(getReq.result); };
+        };
+      } catch (_) {}
+    }
+
+    let db = JSON.parse(localStorage.getItem("panchshila_dynamic_db")) || {
+      balako: [],
+      requests: [],
+      sabhas: [],
+      attendance: {},
+      news: [],
+      photos: []
+    };
+
+    let permanentLogo = localStorage.getItem(LOGO_STORAGE_KEY) || BAPS_DEFAULT_SVG;
+    let permanentName = localStorage.getItem(NAME_STORAGE_KEY) || "Panchshila sky Bal Mandal";
+
+    let session = null;
+    let stagedLogoData = null;
+    let selectedRecipientIds = new Set();
+    let isSidebarShort = false;
+    let currentCalDate = new Date();
+    let selectedIsoDate = new Date().toISOString().split("T")[0];
+    let adminChartObj = null;
+    let balakChartObj = null;
+
+    function persist() {
+      try {
+        localStorage.setItem("panchshila_dynamic_db", JSON.stringify(db));
+      } catch (err) {
+        alert("સ્ટોરેજ ભરાઈ ગયું છે, જૂના ફોટા ડિલીટ કરો.");
+      }
+      syncBranding();
+    }
+
+    function syncBranding() {
+      document.title = `${permanentName} - BAPS બાળસભા પોર્ટલ`;
+      document.getElementById("loginTitle").textContent = permanentName;
+      document.getElementById("headerTitle").textContent = permanentName;
+      document.getElementById("loginLogo").src = permanentLogo;
+      document.getElementById("headerLogo").src = permanentLogo;
+      const prev = document.getElementById("settingsPreviewImg");
+      if (prev && !stagedLogoData) prev.src = permanentLogo;
+    }
+
+    loadLogoFromIndexedDB((savedLogo) => {
+      if (savedLogo) {
+        permanentLogo = savedLogo;
+        try { localStorage.setItem(LOGO_STORAGE_KEY, savedLogo); } catch (_) {}
+        syncBranding();
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOGO_STORAGE_KEY && e.newValue) { permanentLogo = e.newValue; syncBranding(); }
+      if (e.key === NAME_STORAGE_KEY && e.newValue) { permanentName = e.newValue; syncBranding(); }
+      if (e.key === "panchshila_dynamic_db" && e.newValue) {
+        db = JSON.parse(e.newValue);
+        if (session) renderAll();
+      }
+    });
+
+    // SHORT (ICON-ONLY) vs FULL SIDEBAR TOGGLE
+    function toggleSidebarMode() {
+      const sb = document.getElementById("appSidebar");
+      const arrow = document.getElementById("sbModeArrow");
+      isSidebarShort = !isSidebarShort;
+
+      if (isSidebarShort) {
+        sb.classList.remove("sidebar-full");
+        sb.classList.add("sidebar-short");
+        arrow.textContent = "▶";
+      } else {
+        sb.classList.remove("sidebar-short");
+        sb.classList.add("sidebar-full");
+        arrow.textContent = "◀";
+      }
+    }
+
+    function togglePassVis() {
+      const inp = document.getElementById("inputPassword");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function doLogin() {
+      const u = document.getElementById("inputUserId").value.trim();
+      const p = document.getElementById("inputPassword").value;
+      const alertBox = document.getElementById("loginAlert");
+
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        alertBox.classList.add("hidden");
+        session = { role: "admin" };
+        launchApp();
+        return;
+      }
+
+      const found = db.balako.find(b => b.userId.toLowerCase() === u.toLowerCase() && b.password === p);
+      if (found) {
+        alertBox.classList.add("hidden");
+        session = { role: "balak", balakId: found.id };
+        launchApp();
+        return;
+      }
+
+      alertBox.classList.remove("hidden");
+    }
+
+    function launchApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      const adminLinks = document.getElementById("adminSidebarLinks");
+      const balakLinks = document.getElementById("balakSidebarLinks");
+      const adminWork = document.getElementById("adminWorkspace");
+      const balakWork = document.getElementById("balakWorkspace");
+
+      if (session.role === "admin") {
+        document.getElementById("roleSubtitle").textContent = "સંચાલક ડેશબોર્ડ • Jay";
+        balakLinks.classList.add("hidden");
+        balakWork.classList.add("hidden");
+        adminLinks.classList.remove("hidden");
+        adminWork.classList.remove("hidden");
+        openAdminTab("dashboard");
+      } else {
+        const b = db.balako.find(x => x.id === session.balakId);
+        document.getElementById("roleSubtitle").textContent = `બાળક પોર્ટલ • ${b ? b.name : ""}`;
+        adminLinks.classList.add("hidden");
+        adminWork.classList.add("hidden");
+        balakLinks.classList.remove("hidden");
+        balakWork.classList.remove("hidden");
+        openBalakTab("myprogress");
+      }
+      renderAll();
+    }
+
+    function doLogout() {
+      session = null;
+      stagedLogoData = null;
+      document.getElementById("inputUserId").value = "";
+      document.getElementById("inputPassword").value = "";
+      document.getElementById("adminSidebarLinks").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.add("hidden");
+      document.getElementById("balakSidebarLinks").classList.add("hidden");
+      document.getElementById("balakWorkspace").classList.add("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      syncBranding();
+    }
+
+    // SIDEBAR NAVIGATION HANDLERS
+    function openAdminTab(tab) {
+      if (!session || session.role !== "admin") return;
+      ["dashboard", "balako", "requests", "calendar", "media", "settings"].forEach(t => {
+        document.getElementById(`atab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle("sidebar-item-active", t === tab);
+      });
+      if (tab === "settings") {
+        document.getElementById("settingsNameField").value = permanentName;
+        document.getElementById("settingsPreviewImg").src = stagedLogoData || permanentLogo;
+        document.getElementById("settingsSavedBanner").classList.add("hidden");
+      }
+      renderAll();
+    }
+
+    function openBalakTab(tab) {
+      if (!session || session.role !== "balak") return;
+      ["myprogress", "myprofile", "mynews", "myphotos"].forEach(t => {
+        document.getElementById(`btab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`bnav-${t}`).classList.toggle("sidebar-item-active", t === tab);
+      });
+      renderAll();
+    }
+
+    // TARGETED MESSAGING HELPERS
+    function toggleTargetSelector() {
+      const mode = document.querySelector('input[name="targetMode"]:checked').value;
+      const box = document.getElementById("targetBalakBox");
+      box.classList.toggle("hidden", mode !== "selected");
+      if (mode === "selected") renderTargetBalakChecklist();
+    }
+
+    function renderTargetBalakChecklist() {
+      const q = (document.getElementById("targetSearchInput").value || "").toLowerCase();
+      const container = document.getElementById("targetBalakChecklist");
+      const list = db.balako.filter(b => b.name.toLowerCase().includes(q) || b.userId.toLowerCase().includes(q));
+
+      if (!db.balako.length) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 col-span-full">પહેલા બાળકો ઉમેરો.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const checked = selectedRecipientIds.has(b.id) ? "checked" : "";
+        return `
+          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-orange-50 text-xs cursor-pointer border border-transparent hover:border-orange-200">
+            <input type="checkbox" ${checked} onchange="toggleRecipient('${b.id}')" class="accent-orange-600 rounded" />
+            <span class="truncate font-semibold text-slate-700">${b.name} <span class="text-[10px] text-slate-400">(${b.userId})</span></span>
+          </label>
+        `;
+      }).join("");
+
+      document.getElementById("selectedTargetCount").textContent = `${selectedRecipientIds.size} બાળકો પસંદ કર્યા છે`;
+    }
+
+    function toggleRecipient(id) {
+      if (selectedRecipientIds.has(id)) selectedRecipientIds.delete(id);
+      else selectedRecipientIds.add(id);
+      document.getElementById("selectedTargetCount").textContent = `${selectedRecipientIds.size} બાળકો પસંદ કર્યા છે`;
+    }
+
+    function clearTargetSelection() {
+      selectedRecipientIds.clear();
+      renderTargetBalakChecklist();
+    }
+
+    // SETTINGS: PERMANENT LOGO & NAME
+    function onSelectLogoFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = 320;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          stagedLogoData = canvas.toDataURL("image/png", 0.92);
+          document.getElementById("settingsPreviewImg").src = stagedLogoData;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyAndSaveSettings() {
+      const nm = document.getElementById("settingsNameField").value.trim();
+      if (nm) {
+        permanentName = nm;
+        localStorage.setItem(NAME_STORAGE_KEY, permanentName);
+      }
+      if (stagedLogoData) {
+        permanentLogo = stagedLogoData;
+        stagedLogoData = null;
+        try { localStorage.setItem(LOGO_STORAGE_KEY, permanentLogo); } catch (_) {}
+        saveLogoToIndexedDB(permanentLogo);
+      }
+      syncBranding();
+      document.getElementById("settingsSavedBanner").classList.remove("hidden");
+    }
+
+    function restoreDefaultLogo() {
+      stagedLogoData = null;
+      permanentLogo = BAPS_DEFAULT_SVG;
+      document.getElementById("deviceLogoInput").value = "";
+      localStorage.setItem(LOGO_STORAGE_KEY, BAPS_DEFAULT_SVG);
+      saveLogoToIndexedDB(BAPS_DEFAULT_SVG);
+      syncBranding();
+      document.getElementById("settingsPreviewImg").src = BAPS_DEFAULT_SVG;
+    }
+
+    // BALAK CRUD
+    function createBalak() {
+      const name = document.getElementById("inName").value.trim();
+      const age = document.getElementById("inAge").value.trim();
+      const mobile = document.getElementById("inMobile").value.trim();
+      const address = document.getElementById("inAddress").value.trim();
+      const userId = document.getElementById("inUserId").value.trim();
+      const password = document.getElementById("inPass").value.trim();
+
+      if (!name || !userId || !password) return alert("બાળકનું નામ, User ID અને Password ફરજિયાત છે.");
+      if (userId.toLowerCase() === ADMIN_USER.toLowerCase() || db.balako.some(b => b.userId.toLowerCase() === userId.toLowerCase())) {
+        return alert("આ User ID પહેલેથી મોજૂદ છે, બીજું ID આપો.");
+      }
+
+      db.balako.push({ id: "bk_" + Date.now(), name, age, mobile, address, userId, password });
+      persist();
+      ["inName", "inAge", "inMobile", "inAddress", "inUserId", "inPass"].forEach(id => document.getElementById(id).value = "");
+      renderAll();
+    }
+
+    function removeBalak(id) {
+      if (!confirm("આ બાળકની વિગત કાઢી નાખવી છે?")) return;
+      db.balako = db.balako.filter(b => b.id !== id);
+      selectedRecipientIds.delete(id);
+      persist();
+      renderAll();
+    }
+
+    // APPROVALS
+    function decideRequest(reqId, accept) {
+      const req = db.requests.find(r => r.id === reqId);
+      if (!req) return;
+      if (accept) {
+        const b = db.balako.find(x => x.id === req.balakId);
+        if (b) Object.assign(b, req.changes);
+      }
+      db.requests = db.requests.filter(r => r.id !== reqId);
+      persist();
+      renderAll();
+    }
+
+    // INTERACTIVE CALENDAR
+    function changeMonth(delta) {
+      currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const y = currentCalDate.getFullYear();
+      const m = currentCalDate.getMonth();
+      const monthsGuj = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"];
+      document.getElementById("calMonthLabel").textContent = `${monthsGuj[m]} ${y}`;
+      document.getElementById("selectedDateText").textContent = selectedIsoDate;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const grid = document.getElementById("calendarGrid");
+      let html = "";
+
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const sabhaOnDay = db.sabhas.find(s => s.date === iso);
+        const isSel = iso === selectedIsoDate;
+        html += `
+          <button onclick="selectCalDay('${iso}')"
+            class="cal-day p-2 rounded-xl font-bold border ${isSel ? 'ring-2 ring-orange-600 border-orange-600' : 'border-transparent'} ${sabhaOnDay ? 'bg-orange-600 text-white shadow' : 'bg-white hover:bg-orange-50 text-slate-700'}">
+            ${d}
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectCalDay(iso) {
+      selectedIsoDate = iso;
+      renderCalendar();
+      const s = db.sabhas.find(x => x.date === iso);
+      if (s) {
+        document.getElementById("attSabhaDropdown").value = s.id;
+        renderAttendanceList();
+      }
+    }
+
+    function addSabhaFromCal() {
+      if (!selectedIsoDate) return alert("પહેલા કેલેન્ડરમાંથી તારીખ પસંદ કરો.");
+      const topic = document.getElementById("newSabhaTopic").value.trim() || "સાપ્તાહિક બાળસભા";
+      const existing = db.sabhas.find(s => s.date === selectedIsoDate);
+      if (existing) {
+        existing.topic = topic;
+      } else {
+        const id = "sb_" + Date.now();
+        db.sabhas.unshift({ id, date: selectedIsoDate, topic });
+        db.attendance[id] = {};
+      }
+      persist();
+      document.getElementById("newSabhaTopic").value = "";
+      renderAll();
+    }
+
+    function setAttStatus(sabhaId, balakId, st) {
+      if (!db.attendance[sabhaId]) db.attendance[sabhaId] = {};
+      db.attendance[sabhaId][balakId] = st;
+      persist();
+      renderAttendanceList();
+      updateAdminChart();
+    }
+
+    function downloadExcelCSV() {
+      if (!db.sabhas.length || !db.balako.length) return alert("પહેલા બાળકો અને સભાની વિગત ઉમેરો.");
+      const head = ["બાળકનું નામ", "User ID", "મોબાઇલ", ...db.sabhas.map(s => `${s.date} (${s.topic})`), "કુલ હાજરી"];
+      const rows = db.balako.map(b => {
+        let p = 0;
+        const cols = db.sabhas.map(s => {
+          const val = (db.attendance[s.id] && db.attendance[s.id][b.id]) || "Absent";
+          if (val === "Present") p++;
+          return val === "Present" ? "હાજર" : "ગેરહાજર";
+        });
+        return [b.name, b.userId, b.mobile || "-", ...cols, `${p}/${db.sabhas.length}`];
+      });
+      const csv = "\uFEFF" + [head, ...rows].map(r => r.map(x => `"${x}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `${permanentName}_Hajri.csv`;
+      a.click();
+    }
+
+    // NEWS (TARGETED OR ALL) & PHOTOS
+    function publishNews() {
+      const title = document.getElementById("newsHeading").value.trim();
+      const body = document.getElementById("newsContent").value.trim();
+      const mode = document.querySelector('input[name="targetMode"]:checked').value;
+
+      if (!title || !body) return alert("શીર્ષક અને વિગત બંને લખો.");
+
+      let targetIds = "ALL";
+      let targetNames = "બધા બાળકો";
+
+      if (mode === "selected") {
+        if (selectedRecipientIds.size === 0) {
+          return alert("કૃપા કરીને ઓછામાં ઓછો એક બાળક પસંદ કરો.");
+        }
+        targetIds = Array.from(selectedRecipientIds);
+        targetNames = db.balako
+          .filter(b => selectedRecipientIds.has(b.id))
+          .map(b => b.name)
+          .join(", ");
+      }
+
+      db.news.unshift({
+        id: "nw_" + Date.now(),
+        title,
+        body,
+        targetIds,
+        targetNames,
+        date: new Date().toLocaleDateString("gu-IN")
+      });
+
+      persist();
+      document.getElementById("newsHeading").value = "";
+      document.getElementById("newsContent").value = "";
+      selectedRecipientIds.clear();
+      renderTargetBalakChecklist();
+      renderAll();
+    }
+
+    function deleteNews(id) {
+      db.news = db.news.filter(n => n.id !== id);
+      persist();
+      renderAll();
+    }
+
+    function shareWhatsApp(title, body) {
+      const txt = `॥ જય સ્વામિનારાયણ ॥\n*${permanentName}*\n\n*${title}*\n${body}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    function addSabhaPhoto() {
+      const sid = document.getElementById("photoSabhaDrop").value;
+      const title = document.getElementById("photoTitleInput").value.trim() || "બાળસભા સ્મૃતિ";
+      const file = document.getElementById("photoUploadInput").files[0];
+      if (!file) return alert("ફોટો પસંદ કરો.");
+      const s = db.sabhas.find(x => x.id === sid);
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        db.photos.unshift({
+          id: "ph_" + Date.now(),
+          sabhaInfo: s ? `${s.date} • ${s.topic}` : "બાળસભા",
+          title,
+          url: ev.target.result
+        });
+        persist();
+        document.getElementById("photoTitleInput").value = "";
+        document.getElementById("photoUploadInput").value = "";
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openLightbox(url, title, sub) {
+      document.getElementById("lightboxImg").src = url;
+      document.getElementById("lightboxTitle").textContent = title;
+      document.getElementById("lightboxSub").textContent = sub;
+      document.getElementById("lightboxModal").classList.remove("hidden");
+    }
+
+    // BALAK PROFILE REQUEST
+    function sendEditReq() {
+      const b = db.balako.find(x => x.id === session.balakId);
+      if (!b) return;
+      const changes = {
+        name: document.getElementById("bpName").value.trim(),
+        age: document.getElementById("bpAge").value.trim(),
+        mobile: document.getElementById("bpMobile").value.trim(),
+        address: document.getElementById("bpAddress").value.trim()
+      };
+      db.requests = db.requests.filter(r => r.balakId !== b.id);
+      db.requests.push({ id: "rq_" + Date.now(), balakId: b.id, balakName: b.name, changes });
+      persist();
+      const msg = document.getElementById("bpMsg");
+      msg.textContent = "⏳ તમારી વિનંતી સંચાલકને મોકલાઈ ગઈ છે. મંજૂર થયા પછી પ્રોફાઇલ અપડેટ થશે.";
+      msg.classList.remove("hidden");
+    }
+
+    // RENDERERS & CHARTS
+    function renderAll() {
+      if (!session) return;
+
+      if (session.role === "admin") {
+        renderAdminBalako();
+        renderTargetBalakChecklist();
+        renderCalendar();
+
+        document.getElementById("kpiBalako").textContent = db.balako.length;
+        document.getElementById("kpiSabhas").textContent = db.sabhas.length;
+        document.getElementById("kpiPending").textContent = db.requests.length;
+
+        let totalSlots = db.balako.length * db.sabhas.length;
+        let totalPresent = 0;
+        db.sabhas.forEach(s => {
+          db.balako.forEach(b => {
+            if (db.attendance[s.id] && db.attendance[s.id][b.id] === "Present") totalPresent++;
+          });
+        });
+        document.getElementById("kpiAvgAtt").textContent = totalSlots ? Math.round((totalPresent / totalSlots) * 100) + "%" : "0%";
+
+        const rc = document.getElementById("reqCounter");
+        rc.textContent = db.requests.length;
+        rc.classList.toggle("hidden", db.requests.length === 0);
+
+        document.getElementById("requestsContainer").innerHTML = db.requests.length ? db.requests.map(r => `
+          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs space-y-1">
+              <p class="font-bold text-sm text-orange-950">${r.balakName} ની નવી વિગત:</p>
+              <p>નામ: <b>${r.changes.name}</b> | ઉંમર/ધોરણ: <b>${r.changes.age}</b></p>
+              <p>મોબાઇલ: <b>${r.changes.mobile}</b> | સરનામું: <b>${r.changes.address}</b></p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="decideRequest('${r.id}', true)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow">✅ મંજૂર કરો</button>
+              <button onclick="decideRequest('${r.id}', false)" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow">❌ નામંજૂર</button>
+            </div>
+          </div>
+        `).join("") : `<p class="text-xs text-slate-500">હાલ કોઈ પેન્ડિંગ વિનંતી નથી.</p>`;
+
+        const opts = db.sabhas.map(s => `<option value="${s.id}">${s.date} — ${s.topic}</option>`).join("");
+        const prevAttVal = document.getElementById("attSabhaDropdown").value;
+        document.getElementById("attSabhaDropdown").innerHTML = opts || `<option value="">પહેલા સભા ઉમેરો</option>`;
+        if (prevAttVal && db.sabhas.some(s => s.id === prevAttVal)) document.getElementById("attSabhaDropdown").value = prevAttVal;
+        document.getElementById("photoSabhaDrop").innerHTML = opts || `<option value="">સામાન્ય સભા</option>`;
+        renderAttendanceList();
+
+        document.getElementById("adminNewsContainer").innerHTML = db.news.length ? db.news.map(n => `
+          <div class="p-4 rounded-2xl border border-orange-100 bg-white shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-orange-900">${n.title}</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${n.targetIds === 'ALL' || !n.targetIds ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">
+                  👤 ${n.targetNames || 'બધા બાળકો'}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] text-slate-400">${n.date}</span>
+                <button onclick="deleteNews('${n.id}')" class="text-xs text-red-500 font-bold hover:underline">✕</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-700 whitespace-pre-line">${n.body}</p>
+            <button onclick="shareWhatsApp(\`${n.title.replace(/`/g, "")}\`, \`${n.body.replace(/`/g, "")}\`)"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+              📲 WhatsApp પર શેર કરો
+            </button>
+          </div>
+        `).join("") : `<p class="text-xs text-slate-500">કોઈ સમાચાર નથી.</p>`;
+
+        document.getElementById("adminGalleryContainer").innerHTML = db.photos.length ? db.photos.map(p => `
+          <div onclick="openLightbox('${p.url}', '${p.title.replace(/'/g, "")}', '${p.sabhaInfo.replace(/'/g, "")}')"
+            class="cursor-pointer group rounded-2xl overflow-hidden border border-orange-100 bg-white shadow-sm">
+            <div class="overflow-hidden h-36">
+              <img src="${p.url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            </div>
+            <div class="p-2.5">
+              <p class="text-xs font-bold text-slate-800 truncate">${p.title}</p>
+              <p class="text-[10px] text-orange-700 truncate">${p.sabhaInfo}</p>
+            </div>
+          </div>
+        `).join("") : `<p class="text-xs text-slate-500 col-span-full">હજુ કોઈ ફોટા અપલોડ થયા નથી.</p>`;
+
+        updateAdminChart();
+      } else if (session.role === "balak") {
+        renderBalakSide();
+      }
+    }
+
+    function renderAdminBalako() {
+      const q = (document.getElementById("searchBalak").value || "").toLowerCase();
+      const filtered = db.balako.filter(b => b.name.toLowerCase().includes(q) || b.userId.toLowerCase().includes(q));
+      document.getElementById("totalBalakBadge").textContent = db.balako.length;
+      document.getElementById("adminBalakGrid").innerHTML = filtered.length ? filtered.map(b => `
+        <div class="p-4 rounded-2xl border border-orange-100 bg-white shadow-sm flex justify-between items-start gap-2">
+          <div>
+            <p class="font-extrabold text-sm text-slate-800">${b.name} <span class="text-xs font-normal text-slate-500">(${b.age || "-"})</span></p>
+            <p class="text-xs text-slate-600 mt-1">📞 ${b.mobile || "-"} • 🏠 ${b.address || "-"}</p>
+            <div class="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-[11px] font-bold text-orange-900">
+              <span>ID: ${b.userId}</span> | <span>Pass: ${b.password}</span>
+            </div>
+          </div>
+          <button onclick="removeBalak('${b.id}')" class="text-xs text-red-600 font-bold hover:underline">કાઢો</button>
+        </div>
+      `).join("") : `<p class="text-xs text-slate-500 col-span-full">કોઈ બાળક મળ્યા નથી. ઉપરના ફોર્મમાંથી નવો બાળક ઉમેરો.</p>`;
+    }
+
+    function renderAttendanceList() {
+      const sid = document.getElementById("attSabhaDropdown").value;
+      const box = document.getElementById("attendanceListBox");
+      if (!sid || !db.balako.length) {
+        box.innerHTML = `<p class="text-xs text-slate-500">હાજરી પૂરવા માટે પહેલા કેલેન્ડરમાંથી સભા અને બાળકો ઉમેરો.</p>`;
+        return;
+      }
+      box.innerHTML = db.balako.map(b => {
+        const st = (db.attendance[sid] && db.attendance[sid][b.id]) || "Absent";
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm text-slate-800">${b.name}</p>
+              <p class="text-[11px] text-slate-500">ID: ${b.userId}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setAttStatus('${sid}', '${b.id}', 'Present')"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${st === 'Present' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-600'}">
+                હાજર
+              </button>
+              <button onclick="setAttStatus('${sid}', '${b.id}', 'Absent')"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${st === 'Absent' ? 'bg-red-600 text-white shadow' : 'bg-slate-100 text-slate-600'}">
+                ગેરહાજર
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateAdminChart() {
+      const ctx = document.getElementById("adminBarChart");
+      if (!ctx) return;
+      const labels = db.sabhas.slice(0, 8).reverse().map(s => s.date);
+      const counts = db.sabhas.slice(0, 8).reverse().map(s => {
+        return db.balako.filter(b => db.attendance[s.id] && db.attendance[s.id][b.id] === "Present").length;
+      });
+      if (adminChartObj) adminChartObj.destroy();
+      adminChartObj = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["કોઈ સભા નથી"],
+          datasets: [{
+            label: "હાજર બાળકો",
+            data: counts.length ? counts : [0],
+            backgroundColor: "#ea580c",
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      });
+    }
+
+    function renderBalakSide() {
+      const b = db.balako.find(x => x.id === session.balakId);
+      if (!b) return;
+      document.getElementById("bpName").value = b.name;
+      document.getElementById("bpAge").value = b.age || "";
+      document.getElementById("bpMobile").value = b.mobile || "";
+      document.getElementById("bpAddress").value = b.address || "";
+
+      const total = db.sabhas.length;
+      let present = 0;
+      document.getElementById("balakSabhaHistory").innerHTML = db.sabhas.map(s => {
+        const ok = db.attendance[s.id] && db.attendance[s.id][b.id] === "Present";
+        if (ok) present++;
+        return `
+          <div class="py-2.5 flex items-center justify-between text-xs">
+            <span><b>${s.date}</b> — ${s.topic}</span>
+            <span class="px-3 py-1 rounded-full font-bold ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+              ${ok ? 'હાજર' : 'ગેરહાજર'}
+            </span>
+          </div>
+        `;
+      }).join("") || `<p class="text-xs text-slate-500 py-3">હજુ કોઈ સભા નોંધાઈ નથી.</p>`;
+
+      const absent = total - present;
+      document.getElementById("bStatTotal").textContent = total;
+      document.getElementById("bStatPresent").textContent = present;
+      document.getElementById("bStatPct").textContent = total ? Math.round((present / total) * 100) + "%" : "0%";
+
+      const myNews = db.news.filter(n => !n.targetIds || n.targetIds === "ALL" || (Array.isArray(n.targetIds) && n.targetIds.includes(b.id)));
+      const nb = document.getElementById("balakNewsBadge");
+      nb.textContent = myNews.length;
+      nb.classList.toggle("hidden", myNews.length === 0);
+
+      document.getElementById("balakNewsBox").innerHTML = myNews.length ? myNews.map(n => `
+        <div class="p-4 rounded-2xl border border-orange-100 bg-white shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-sm text-orange-900">${n.title}</h4>
+            <span class="text-[11px] text-slate-400 shrink-0">${n.date}</span>
+          </div>
+          ${Array.isArray(n.targetIds) ? `<span class="inline-block px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-bold">📩 તમારા માટે ખાસ સંદેશ</span>` : ``}
+          <p class="text-xs text-slate-700 whitespace-pre-line">${n.body}</p>
+        </div>
+      `).join("") : `<p class="text-xs text-slate-500">હાલ કોઈ સમાચાર કે સંદેશ નથી.</p>`;
+
+      document.getElementById("balakGalleryBox").innerHTML = db.photos.length ? db.photos.map(p => `
+        <div onclick="openLightbox('${p.url}', '${p.title.replace(/'/g, "")}', '${p.sabhaInfo.replace(/'/g, "")}')"
+          class="cursor-pointer group rounded-2xl overflow-hidden border border-orange-100 bg-white shadow-sm">
+          <div class="overflow-hidden h-36">
+            <img src="${p.url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="p-2.5">
+            <p class="text-xs font-bold text-slate-800 truncate">${p.title}</p>
+            <p class="text-[10px] text-orange-700 truncate">${p.sabhaInfo}</p>
+          </div>
+        </div>
+      `).join("") : `<p class="text-xs text-slate-500 col-span-full">હજુ કોઈ ફોટા મૂકવામાં આવ્યા નથી.</p>`;
+
+      const dCtx = document.getElementById("balakDonutChart");
+      if (dCtx) {
+        if (balakChartObj) balakChartObj.destroy();
+        balakChartObj = new Chart(dCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["હાજર", "ગેરહાજર"],
+            datasets: [{
+              data: total ? [present, absent] : [1, 0],
+              backgroundColor: total ? ["#16a34a", "#ef4444"] : ["#e2e8f0", "#e2e8f0"]
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    syncBranding();
+  </script>
+</body>
+</html>
