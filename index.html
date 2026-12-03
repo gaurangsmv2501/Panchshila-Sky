@@ -102,7 +102,6 @@
 
   <!-- ==================== MAIN PORTAL SHELL ==================== -->
   <div id="mainApp" class="hidden min-h-screen flex flex-col">
-    <!-- Top Header -->
     <header class="baps-hero text-white sticky top-0 z-40 shadow-lg">
       <div class="px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -132,10 +131,8 @@
       </div>
     </header>
 
-    <!-- BODY WRAPPER: SHORT / FULL SIDEBAR + MAIN CONTENT -->
     <div class="flex-1 flex">
-
-      <!-- ALWAYS VISIBLE SIDEBAR (SHORT ICON-ONLY OR FULL) -->
+      <!-- SIDEBAR -->
       <aside id="appSidebar"
         class="sidebar-full sticky top-[68px] z-30 h-[calc(100vh-68px)] bg-white/95 backdrop-blur-md border-r border-orange-100 shadow-sm transition-all duration-300 ease-in-out flex flex-col justify-between p-2.5 shrink-0 select-none">
 
@@ -232,7 +229,6 @@
 
         <!-- ==================== SANCHALAK WORKSPACE ==================== -->
         <div id="adminWorkspace" class="hidden space-y-6">
-          <!-- TAB 1: DASHBOARD -->
           <section id="atab-dashboard" class="hidden space-y-6 fade-in">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="glass-card rounded-2xl p-5">
@@ -278,7 +274,6 @@
             </div>
           </section>
 
-          <!-- TAB 2: BALAK MANAGEMENT -->
           <section id="atab-balako" class="hidden space-y-6 fade-in">
             <div class="glass-card rounded-2xl p-6">
               <h3 class="font-bold text-lg text-orange-900 mb-4">➕ નવો બાળક ઉમેરો (અને User ID / Password સેટ કરો)</h3>
@@ -304,7 +299,6 @@
             </div>
           </section>
 
-          <!-- TAB 3: PROFILE EDIT APPROVALS -->
           <section id="atab-requests" class="hidden space-y-4 fade-in">
             <div class="glass-card rounded-2xl p-6">
               <h3 class="font-bold text-lg text-orange-900 mb-1">✅ બાળકોની વિગત ફેરફાર વિનંતીઓ</h3>
@@ -313,7 +307,6 @@
             </div>
           </section>
 
-          <!-- TAB 4: INTERACTIVE CALENDAR & LIVE ATTENDANCE -->
           <section id="atab-calendar" class="hidden space-y-6 fade-in">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div class="glass-card rounded-2xl p-5 lg:col-span-5 space-y-4">
@@ -354,7 +347,6 @@
             </div>
           </section>
 
-          <!-- TAB 5: TARGETED NEWS / MESSAGES & PHOTO GALLERY -->
           <section id="atab-media" class="hidden space-y-6 fade-in">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -410,7 +402,6 @@
             </div>
           </section>
 
-          <!-- TAB 6: SETTINGS (PERMANENT LOGO, NAME & FIREBASE LIVE SYNC) -->
           <section id="atab-settings" class="hidden space-y-6 fade-in">
             <div class="glass-card rounded-2xl p-6 max-w-2xl mx-auto space-y-5">
               <div>
@@ -446,7 +437,6 @@
                 ✅ તમારો Logo અને મંડળનું નામ કાયમી સેવ થઈ ગયા છે!
               </p>
 
-              <!-- FIREBASE REALTIME CLOUD SYNC STATUS -->
               <div class="pt-5 border-t border-orange-100 space-y-2">
                 <h4 class="font-bold text-sm text-emerald-800">☁️ Firebase Cloud Live Sync જોડાયેલું છે</h4>
                 <p class="text-xs text-slate-600 font-mono bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 break-all">
@@ -457,7 +447,7 @@
           </section>
         </div>
 
-        <!-- ==================== BALAK WORKSPACE (ONLY FOR BALAK) ==================== -->
+        <!-- ==================== BALAK WORKSPACE ==================== -->
         <div id="balakWorkspace" class="hidden space-y-6">
           <section id="btab-myprogress" class="hidden space-y-6 fade-in">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -537,7 +527,7 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX MODAL FOR PHOTOS -->
+  <!-- LIGHTBOX MODAL -->
   <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <img id="lightboxImg" src="" class="w-full max-h-[75vh] object-contain bg-black" />
@@ -552,7 +542,6 @@
   </div>
 
   <script>
-    // CONNECTED TO YOUR FIREBASE REALTIME DATABASE
     const DEFAULT_FIREBASE_CONFIG = {
       databaseURL: "https://panchshila-sky-default-rtdb.firebaseio.com"
     };
@@ -572,6 +561,14 @@
 
     const LOGO_STORAGE_KEY = "PANCHSHILA_PERMANENT_LOGO";
     const NAME_STORAGE_KEY = "PANCHSHILA_PERMANENT_NAME";
+
+    // Helper: Safely convert Firebase array OR object into a clean JS array
+    function toArray(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === "object") return Object.values(val).filter(Boolean);
+      return [];
+    }
 
     let db = JSON.parse(localStorage.getItem("panchshila_dynamic_db")) || {
       balako: [],
@@ -604,16 +601,13 @@
         firebaseRef = firebase.database().ref("panchshila_balsabha_live");
         isCloudConnected = true;
 
-        // Monitor connection state
         firebase.database().ref(".info/connected").on("value", (snap) => {
           document.getElementById("syncStatusText").textContent = snap.val() === true ? "CLOUD LIVE" : "SYNCING...";
         });
 
-        // Real-time listener across all devices
         firebaseRef.on("value", (snapshot) => {
           const remote = snapshot.val();
           if (!remote) {
-            // If cloud is empty on first boot and local has data, push local data up
             if (!initialSyncDone && (db.balako.length > 0 || db.sabhas.length > 0 || db.news.length > 0 || permanentLogo !== BAPS_DEFAULT_SVG)) {
               pushAllToCloud();
             }
@@ -623,12 +617,12 @@
 
           initialSyncDone = true;
           db = {
-            balako: remote.balako || [],
-            requests: remote.requests || [],
-            sabhas: remote.sabhas || [],
+            balako: toArray(remote.balako),
+            requests: toArray(remote.requests),
+            sabhas: toArray(remote.sabhas),
             attendance: remote.attendance || {},
-            news: remote.news || [],
-            photos: remote.photos || []
+            news: toArray(remote.news),
+            photos: toArray(remote.photos)
           };
           if (remote.branding) {
             if (remote.branding.logo) permanentLogo = remote.branding.logo;
@@ -661,7 +655,6 @@
       }).catch(e => console.error("Cloud write error:", e));
     }
 
-    // IndexedDB Permanent Logo Backup
     function saveLogoToIndexedDB(dataUrl) {
       try {
         const req = indexedDB.open("PanchshilaBrandingDB", 1);
@@ -1340,21 +1333,30 @@
       document.getElementById("bStatPresent").textContent = present;
       document.getElementById("bStatPct").textContent = total ? Math.round((present / total) * 100) + "%" : "0%";
 
-      const myNews = db.news.filter(n => !n.targetIds || n.targetIds === "ALL" || (Array.isArray(n.targetIds) && n.targetIds.includes(b.id)));
+      // Bulletproof targetIds check (handles Array, Firebase Object, or "ALL")
+      const myNews = db.news.filter(n => {
+        if (!n.targetIds || n.targetIds === "ALL") return true;
+        const idsList = toArray(n.targetIds);
+        return idsList.includes(b.id);
+      });
+
       const nb = document.getElementById("balakNewsBadge");
       nb.textContent = myNews.length;
       nb.classList.toggle("hidden", myNews.length === 0);
 
-      document.getElementById("balakNewsBox").innerHTML = myNews.length ? myNews.map(n => `
-        <div class="p-4 rounded-2xl border border-orange-100 bg-white shadow-sm space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-bold text-sm text-orange-900">${n.title}</h4>
-            <span class="text-[11px] text-slate-400 shrink-0">${n.date}</span>
+      document.getElementById("balakNewsBox").innerHTML = myNews.length ? myNews.map(n => {
+        const isPersonal = n.targetIds && n.targetIds !== "ALL";
+        return `
+          <div class="p-4 rounded-2xl border border-orange-100 bg-white shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-orange-900">${n.title}</h4>
+              <span class="text-[11px] text-slate-400 shrink-0">${n.date}</span>
+            </div>
+            ${isPersonal ? `<span class="inline-block px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-bold">📩 તમારા માટે ખાસ સંદેશ</span>` : ``}
+            <p class="text-xs text-slate-700 whitespace-pre-line">${n.body}</p>
           </div>
-          ${Array.isArray(n.targetIds) ? `<span class="inline-block px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-bold">📩 તમારા માટે ખાસ સંદેશ</span>` : ``}
-          <p class="text-xs text-slate-700 whitespace-pre-line">${n.body}</p>
-        </div>
-      `).join("") : `<p class="text-xs text-slate-500">હાલ કોઈ સમાચાર કે સંદેશ નથી.</p>`;
+        `;
+      }).join("") : `<p class="text-xs text-slate-500">હાલ કોઈ સમાચાર કે સંદેશ નથી.</p>`;
 
       document.getElementById("balakGalleryBox").innerHTML = db.photos.length ? db.photos.map(p => `
         <div onclick="openLightbox('${p.url}', '${p.title.replace(/'/g, "")}', '${p.sabhaInfo.replace(/'/g, "")}')"
