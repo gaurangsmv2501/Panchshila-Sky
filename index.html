@@ -4,9 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panchshila sky Bal Mandal - BAPS બાળસભા પોર્ટલ</title>
+  <meta name="theme-color" content="#9a3412">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Firebase Compat SDK for Live Zero-Delay Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <style>
     * { font-family: 'Noto Sans Gujarati', sans-serif; }
     body {
@@ -27,29 +35,14 @@
       color: #ffffff !important;
       box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45);
     }
-    /* SHORT (ICON-ONLY) vs FULL SIDEBAR */
-    .sidebar-full {
-      width: 256px;
-    }
-    .sidebar-short {
-      width: 76px;
-    }
+    .sidebar-full { width: 256px; }
+    .sidebar-short { width: 76px; }
     .sidebar-short .sb-label,
     .sidebar-short .sb-header-text,
-    .sidebar-short .sb-footer-text {
-      display: none;
-    }
-    .sidebar-short .sb-btn {
-      justify-content: center;
-      padding-left: 0.5rem;
-      padding-right: 0.5rem;
-    }
-    .sidebar-short .sb-header-row {
-      justify-content: center;
-    }
-    .fade-in {
-      animation: fadeIn 0.3s ease-out;
-    }
+    .sidebar-short .sb-footer-text { display: none; }
+    .sidebar-short .sb-btn { justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
+    .sidebar-short .sb-header-row { justify-content: center; }
+    .fade-in { animation: fadeIn 0.3s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -113,7 +106,6 @@
     <header class="baps-hero text-white sticky top-0 z-40 shadow-lg">
       <div class="px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <!-- Short / Full Sidebar Toggle Button -->
           <button onclick="toggleSidebarMode()" title="Short / Full Sidebar બદલો"
             class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-lg font-bold transition active:scale-95 shrink-0">
             ☰
@@ -125,8 +117,8 @@
           <div>
             <div class="flex items-center gap-2">
               <h2 id="headerTitle" class="font-extrabold text-sm sm:text-lg leading-tight">Panchshila sky Bal Mandal</h2>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> LIVE
+              <span id="syncStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-[10px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> <span id="syncStatusText">CONNECTING...</span>
               </span>
             </div>
             <p id="roleSubtitle" class="text-[11px] sm:text-xs text-amber-200 font-medium"></p>
@@ -148,7 +140,6 @@
         class="sidebar-full sticky top-[68px] z-30 h-[calc(100vh-68px)] bg-white/95 backdrop-blur-md border-r border-orange-100 shadow-sm transition-all duration-300 ease-in-out flex flex-col justify-between p-2.5 shrink-0 select-none">
 
         <div class="space-y-1.5 overflow-y-auto overflow-x-hidden">
-          <!-- Sidebar Mode Header -->
           <div class="sb-header-row px-2.5 py-2 mb-2 border-b border-orange-100 flex items-center justify-between">
             <span class="sb-header-text text-[11px] font-extrabold uppercase tracking-wider text-orange-800 whitespace-nowrap">મુખ્ય મેનૂ</span>
             <button onclick="toggleSidebarMode()" id="sbModeArrow" title="Short / Full બદલો"
@@ -192,10 +183,10 @@
               <span class="sb-label whitespace-nowrap">સમાચાર અને ગેલેરી</span>
             </button>
 
-            <button onclick="openAdminTab('settings')" id="nav-settings" title="સેટિંગ્સ (Logo)"
+            <button onclick="openAdminTab('settings')" id="nav-settings" title="સેટિંગ્સ (Logo & Sync)"
               class="sb-btn w-full flex items-center gap-3 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-orange-50 transition">
               <span class="text-lg shrink-0">⚙️</span>
-              <span class="sb-label whitespace-nowrap">સેટિંગ્સ (Logo)</span>
+              <span class="sb-label whitespace-nowrap">સેટિંગ્સ (Logo & Sync)</span>
             </button>
           </div>
 
@@ -419,12 +410,12 @@
             </div>
           </section>
 
-          <!-- TAB 6: SETTINGS (PERMANENT LOGO & MANDAL NAME) -->
-          <section id="atab-settings" class="hidden fade-in">
-            <div class="glass-card rounded-2xl p-6 max-w-xl mx-auto space-y-5">
+          <!-- TAB 6: SETTINGS (PERMANENT LOGO, NAME & FIREBASE LIVE SYNC) -->
+          <section id="atab-settings" class="hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6 max-w-2xl mx-auto space-y-5">
               <div>
                 <h3 class="font-bold text-lg text-orange-900">⚙️ સેટિંગ્સ — મંડળનો Logo અને નામ</h3>
-                <p class="text-xs text-slate-500 mt-0.5">અહીંથી સેવ કરેલો Logo હંમેશા (All Time) માટે સેટ રહેશે, જ્યાં સુધી તમે બીજો Logo ન બદલો.</p>
+                <p class="text-xs text-slate-500 mt-0.5">અહીંથી સેવ કરેલો Logo હંમેશા (All Time) માટે સેટ રહેશે અને બધા ફોનમાં લાઇવ સિંક થશે.</p>
               </div>
 
               <div class="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-orange-50/70 border border-orange-200">
@@ -452,8 +443,16 @@
                 </button>
               </div>
               <p id="settingsSavedBanner" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
-                ✅ તમારો Logo અને મંડળનું નામ કાયમી (Permanent) સેવ થઈ ગયા છે!
+                ✅ તમારો Logo અને મંડળનું નામ કાયમી સેવ થઈ ગયા છે!
               </p>
+
+              <!-- FIREBASE REALTIME CLOUD SYNC STATUS -->
+              <div class="pt-5 border-t border-orange-100 space-y-2">
+                <h4 class="font-bold text-sm text-emerald-800">☁️ Firebase Cloud Live Sync જોડાયેલું છે</h4>
+                <p class="text-xs text-slate-600 font-mono bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 break-all">
+                  https://panchshila-sky-default-rtdb.firebaseio.com/
+                </p>
+              </div>
             </div>
           </section>
         </div>
@@ -553,6 +552,11 @@
   </div>
 
   <script>
+    // CONNECTED TO YOUR FIREBASE REALTIME DATABASE
+    const DEFAULT_FIREBASE_CONFIG = {
+      databaseURL: "https://panchshila-sky-default-rtdb.firebaseio.com"
+    };
+
     const BAPS_DEFAULT_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260">
         <rect width="220" height="260" rx="28" fill="#ffffff"/>
@@ -569,31 +573,6 @@
     const LOGO_STORAGE_KEY = "PANCHSHILA_PERMANENT_LOGO";
     const NAME_STORAGE_KEY = "PANCHSHILA_PERMANENT_NAME";
 
-    function saveLogoToIndexedDB(dataUrl) {
-      try {
-        const req = indexedDB.open("PanchshilaBrandingDB", 1);
-        req.onupgradeneeded = (e) => e.target.result.createObjectStore("branding");
-        req.onsuccess = (e) => {
-          const idb = e.target.result;
-          const tx = idb.transaction("branding", "readwrite");
-          tx.objectStore("branding").put(dataUrl, "mandalLogo");
-        };
-      } catch (_) {}
-    }
-
-    function loadLogoFromIndexedDB(callback) {
-      try {
-        const req = indexedDB.open("PanchshilaBrandingDB", 1);
-        req.onupgradeneeded = (e) => e.target.result.createObjectStore("branding");
-        req.onsuccess = (e) => {
-          const idb = e.target.result;
-          const tx = idb.transaction("branding", "readonly");
-          const getReq = tx.objectStore("branding").get("mandalLogo");
-          getReq.onsuccess = () => { if (getReq.result) callback(getReq.result); };
-        };
-      } catch (_) {}
-    }
-
     let db = JSON.parse(localStorage.getItem("panchshila_dynamic_db")) || {
       balako: [],
       requests: [],
@@ -605,6 +584,106 @@
 
     let permanentLogo = localStorage.getItem(LOGO_STORAGE_KEY) || BAPS_DEFAULT_SVG;
     let permanentName = localStorage.getItem(NAME_STORAGE_KEY) || "Panchshila sky Bal Mandal";
+
+    let firebaseRef = null;
+    let isCloudConnected = false;
+    let initialSyncDone = false;
+
+    function initFirebaseLiveSync() {
+      if (!window.firebase) {
+        document.getElementById("syncStatusText").textContent = "OFFLINE";
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({
+            databaseURL: DEFAULT_FIREBASE_CONFIG.databaseURL
+          });
+        }
+        firebaseRef = firebase.database().ref("panchshila_balsabha_live");
+        isCloudConnected = true;
+
+        // Monitor connection state
+        firebase.database().ref(".info/connected").on("value", (snap) => {
+          document.getElementById("syncStatusText").textContent = snap.val() === true ? "CLOUD LIVE" : "SYNCING...";
+        });
+
+        // Real-time listener across all devices
+        firebaseRef.on("value", (snapshot) => {
+          const remote = snapshot.val();
+          if (!remote) {
+            // If cloud is empty on first boot and local has data, push local data up
+            if (!initialSyncDone && (db.balako.length > 0 || db.sabhas.length > 0 || db.news.length > 0 || permanentLogo !== BAPS_DEFAULT_SVG)) {
+              pushAllToCloud();
+            }
+            initialSyncDone = true;
+            return;
+          }
+
+          initialSyncDone = true;
+          db = {
+            balako: remote.balako || [],
+            requests: remote.requests || [],
+            sabhas: remote.sabhas || [],
+            attendance: remote.attendance || {},
+            news: remote.news || [],
+            photos: remote.photos || []
+          };
+          if (remote.branding) {
+            if (remote.branding.logo) permanentLogo = remote.branding.logo;
+            if (remote.branding.name) permanentName = remote.branding.name;
+            try {
+              localStorage.setItem(LOGO_STORAGE_KEY, permanentLogo);
+              localStorage.setItem(NAME_STORAGE_KEY, permanentName);
+            } catch (_) {}
+            syncBranding();
+          }
+          try {
+            localStorage.setItem("panchshila_dynamic_db", JSON.stringify(db));
+          } catch (_) {}
+          if (session) renderAll();
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        document.getElementById("syncStatusText").textContent = "ERROR";
+      }
+    }
+
+    function pushAllToCloud() {
+      if (!isCloudConnected || !firebaseRef) return;
+      firebaseRef.set({
+        ...db,
+        branding: {
+          logo: permanentLogo,
+          name: permanentName
+        }
+      }).catch(e => console.error("Cloud write error:", e));
+    }
+
+    // IndexedDB Permanent Logo Backup
+    function saveLogoToIndexedDB(dataUrl) {
+      try {
+        const req = indexedDB.open("PanchshilaBrandingDB", 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore("branding");
+        req.onsuccess = (e) => {
+          const tx = e.target.result.transaction("branding", "readwrite");
+          tx.objectStore("branding").put(dataUrl, "mandalLogo");
+        };
+      } catch (_) {}
+    }
+
+    function loadLogoFromIndexedDB(callback) {
+      try {
+        const req = indexedDB.open("PanchshilaBrandingDB", 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore("branding");
+        req.onsuccess = (e) => {
+          const tx = e.target.result.transaction("branding", "readonly");
+          const getReq = tx.objectStore("branding").get("mandalLogo");
+          getReq.onsuccess = () => { if (getReq.result) callback(getReq.result); };
+        };
+      } catch (_) {}
+    }
 
     let session = null;
     let stagedLogoData = null;
@@ -621,6 +700,7 @@
       } catch (err) {
         alert("સ્ટોરેજ ભરાઈ ગયું છે, જૂના ફોટા ડિલીટ કરો.");
       }
+      pushAllToCloud();
       syncBranding();
     }
 
@@ -635,28 +715,17 @@
     }
 
     loadLogoFromIndexedDB((savedLogo) => {
-      if (savedLogo) {
+      if (savedLogo && permanentLogo === BAPS_DEFAULT_SVG) {
         permanentLogo = savedLogo;
         try { localStorage.setItem(LOGO_STORAGE_KEY, savedLogo); } catch (_) {}
         syncBranding();
       }
     });
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === LOGO_STORAGE_KEY && e.newValue) { permanentLogo = e.newValue; syncBranding(); }
-      if (e.key === NAME_STORAGE_KEY && e.newValue) { permanentName = e.newValue; syncBranding(); }
-      if (e.key === "panchshila_dynamic_db" && e.newValue) {
-        db = JSON.parse(e.newValue);
-        if (session) renderAll();
-      }
-    });
-
-    // SHORT (ICON-ONLY) vs FULL SIDEBAR TOGGLE
     function toggleSidebarMode() {
       const sb = document.getElementById("appSidebar");
       const arrow = document.getElementById("sbModeArrow");
       isSidebarShort = !isSidebarShort;
-
       if (isSidebarShort) {
         sb.classList.remove("sidebar-full");
         sb.classList.add("sidebar-short");
@@ -738,7 +807,6 @@
       syncBranding();
     }
 
-    // SIDEBAR NAVIGATION HANDLERS
     function openAdminTab(tab) {
       if (!session || session.role !== "admin") return;
       ["dashboard", "balako", "requests", "calendar", "media", "settings"].forEach(t => {
@@ -762,7 +830,7 @@
       renderAll();
     }
 
-    // TARGETED MESSAGING HELPERS
+    // TARGETED MESSAGING
     function toggleTargetSelector() {
       const mode = document.querySelector('input[name="targetMode"]:checked').value;
       const box = document.getElementById("targetBalakBox");
@@ -774,12 +842,10 @@
       const q = (document.getElementById("targetSearchInput").value || "").toLowerCase();
       const container = document.getElementById("targetBalakChecklist");
       const list = db.balako.filter(b => b.name.toLowerCase().includes(q) || b.userId.toLowerCase().includes(q));
-
       if (!db.balako.length) {
         container.innerHTML = `<p class="text-[11px] text-slate-400 col-span-full">પહેલા બાળકો ઉમેરો.</p>`;
         return;
       }
-
       container.innerHTML = list.map(b => {
         const checked = selectedRecipientIds.has(b.id) ? "checked" : "";
         return `
@@ -789,7 +855,6 @@
           </label>
         `;
       }).join("");
-
       document.getElementById("selectedTargetCount").textContent = `${selectedRecipientIds.size} બાળકો પસંદ કર્યા છે`;
     }
 
@@ -804,7 +869,7 @@
       renderTargetBalakChecklist();
     }
 
-    // SETTINGS: PERMANENT LOGO & NAME
+    // SETTINGS
     function onSelectLogoFile(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -813,7 +878,7 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const max = 320;
+          const max = 280;
           let w = img.width, h = img.height;
           if (w > max || h > max) {
             if (w > h) { h = Math.round(h * max / w); w = max; }
@@ -822,7 +887,7 @@
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          stagedLogoData = canvas.toDataURL("image/png", 0.92);
+          stagedLogoData = canvas.toDataURL("image/png", 0.9);
           document.getElementById("settingsPreviewImg").src = stagedLogoData;
         };
         img.src = ev.target.result;
@@ -842,6 +907,7 @@
         try { localStorage.setItem(LOGO_STORAGE_KEY, permanentLogo); } catch (_) {}
         saveLogoToIndexedDB(permanentLogo);
       }
+      pushAllToCloud();
       syncBranding();
       document.getElementById("settingsSavedBanner").classList.remove("hidden");
     }
@@ -852,6 +918,7 @@
       document.getElementById("deviceLogoInput").value = "";
       localStorage.setItem(LOGO_STORAGE_KEY, BAPS_DEFAULT_SVG);
       saveLogoToIndexedDB(BAPS_DEFAULT_SVG);
+      pushAllToCloud();
       syncBranding();
       document.getElementById("settingsPreviewImg").src = BAPS_DEFAULT_SVG;
     }
@@ -897,7 +964,7 @@
       renderAll();
     }
 
-    // INTERACTIVE CALENDAR
+    // CALENDAR & ATTENDANCE
     function changeMonth(delta) {
       currentCalDate.setMonth(currentCalDate.getMonth() + delta);
       renderCalendar();
@@ -983,26 +1050,20 @@
       a.click();
     }
 
-    // NEWS (TARGETED OR ALL) & PHOTOS
+    // NEWS & PHOTOS
     function publishNews() {
       const title = document.getElementById("newsHeading").value.trim();
       const body = document.getElementById("newsContent").value.trim();
       const mode = document.querySelector('input[name="targetMode"]:checked').value;
-
       if (!title || !body) return alert("શીર્ષક અને વિગત બંને લખો.");
 
       let targetIds = "ALL";
       let targetNames = "બધા બાળકો";
 
       if (mode === "selected") {
-        if (selectedRecipientIds.size === 0) {
-          return alert("કૃપા કરીને ઓછામાં ઓછો એક બાળક પસંદ કરો.");
-        }
+        if (selectedRecipientIds.size === 0) return alert("કૃપા કરીને ઓછામાં ઓછો એક બાળક પસંદ કરો.");
         targetIds = Array.from(selectedRecipientIds);
-        targetNames = db.balako
-          .filter(b => selectedRecipientIds.has(b.id))
-          .map(b => b.name)
-          .join(", ");
+        targetNames = db.balako.filter(b => selectedRecipientIds.has(b.id)).map(b => b.name).join(", ");
       }
 
       db.news.unshift({
@@ -1041,16 +1102,30 @@
       const s = db.sabhas.find(x => x.id === sid);
       const reader = new FileReader();
       reader.onload = (ev) => {
-        db.photos.unshift({
-          id: "ph_" + Date.now(),
-          sabhaInfo: s ? `${s.date} • ${s.topic}` : "બાળસભા",
-          title,
-          url: ev.target.result
-        });
-        persist();
-        document.getElementById("photoTitleInput").value = "";
-        document.getElementById("photoUploadInput").value = "";
-        renderAll();
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = 720;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          db.photos.unshift({
+            id: "ph_" + Date.now(),
+            sabhaInfo: s ? `${s.date} • ${s.topic}` : "બાળસભા",
+            title,
+            url: canvas.toDataURL("image/jpeg", 0.75)
+          });
+          persist();
+          document.getElementById("photoTitleInput").value = "";
+          document.getElementById("photoUploadInput").value = "";
+          renderAll();
+        };
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
@@ -1062,7 +1137,6 @@
       document.getElementById("lightboxModal").classList.remove("hidden");
     }
 
-    // BALAK PROFILE REQUEST
     function sendEditReq() {
       const b = db.balako.find(x => x.id === session.balakId);
       if (!b) return;
@@ -1080,10 +1154,9 @@
       msg.classList.remove("hidden");
     }
 
-    // RENDERERS & CHARTS
+    // RENDERERS
     function renderAll() {
       if (!session) return;
-
       if (session.role === "admin") {
         renderAdminBalako();
         renderTargetBalakChecklist();
@@ -1313,7 +1386,12 @@
       }
     }
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
     syncBranding();
+    initFirebaseLiveSync();
   </script>
 </body>
 </html>
